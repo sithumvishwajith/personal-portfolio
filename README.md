@@ -9,15 +9,17 @@ A modern, responsive personal portfolio website built to showcase my background 
 ## Features
 
 - **Responsive Design**: Fully responsive layout that looks great on devices of all sizes (desktop, tablet, and mobile).
-- **Modern UI**: Clean, dark-themed, glassmorphism UI with vibrant gradient accents.
+- **Modern UI (Midnight Tech)**: Minimal, dark graphite interface (`#080D13` / `#0C141C` / `#111C25`) with Electric Teal (`#20C9B0`) and Sky Blue (`#38BDF8`) accents, subtle borders, and `prefers-reduced-motion`-safe animations.
+- **Typography**: `Lora` display headings, `Outfit` body text, and `JetBrains Mono` for technical labels, tags, and dates.
 - **Sections Included**:
-  - **Hero**: Introduction and professional summary.
-  - **About**: Personal background, education, and passions.
-  - **Skills**: Display of technical and analytical skills.
-  - **Projects**: Showcase of data science and software projects with links to code and live demos.
-  - **Certificates**: Highlights of professional certifications.
-  - **Contact**: Contact information and links to social profiles (GitHub, LinkedIn, Kaggle).
-- **Custom Branding**: Fully customized SVG icons and PWA manifest for desktop/mobile shortcuts.
+  - **Hero**: Introduction, domain badges, profile portrait, professional links, and CV download.
+  - **About**: Key highlights, background summary, and professional standards.
+  - **Skills**: Organized into Programming Languages, Data Analytics, Machine Learning, Deep Learning, Databases, and Development Tools.
+  - **Projects**: Filterable showcase of data science and ML projects with visible links to source code and live demos.
+  - **Certificates**: Professional certifications with credential verification links.
+  - **Contact**: Direct contact details, Web3Forms-powered contact form with validation, and social links (LinkedIn, GitHub, Kaggle).
+  - **Footer**: Minimal navigation and social links (Facebook, Instagram, X).
+- **Custom Branding**: Electric Teal `SB` SVG favicon and updated PWA manifest matching the Midnight Tech palette.
 
 ## Technologies Used
 
@@ -71,11 +73,12 @@ In the project directory, you can run:
 
 ```
 src/
-├── assets/          # Static assets (images, etc.)
-├── components/      # React components (Navbar, Hero, About, etc.)
-├── App.css          # Global application styles
+├── assets/          # Static assets (profile portrait, images)
+├── components/      # React components (Navbar, Hero, About, Skills, Projects, Certificates, Contact, Footer, BrandIcons)
+├── utils/           # Section navigation routing and scroll-reveal hook
+├── App.css          # Legacy template styles
 ├── App.jsx          # Root application component
-├── index.css        # Entry CSS file
+├── index.css        # Centralized Midnight Tech design tokens and global styles
 └── main.jsx         # Application entry point
 ```
 
