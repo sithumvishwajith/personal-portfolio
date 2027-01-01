@@ -1,17 +1,14 @@
 import React from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Github, Linkedin, Kaggle } from './BrandIcons';
+import { NAV_LINKS, handleSectionLinkClick } from '../utils/navigation';
 import './Footer.css';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   const handleScrollTop = (e) => {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    handleSectionLinkClick(e, 'home');
   };
 
   return (
@@ -21,7 +18,7 @@ export default function Footer() {
         {/* Top: Logo & Info */}
         <div className="footer-top">
           <div className="footer-brand">
-            <a href="#home" className="footer-logo">
+            <a href="/" className="footer-logo" onClick={handleScrollTop}>
               <span className="logo-icon text-gradient" style={{ fontSize: '2.2rem', fontWeight: '800', lineHeight: 1 }}>SB</span>
             </a>
             <p className="footer-tagline">
@@ -46,12 +43,13 @@ export default function Footer() {
         {/* Middle: Links */}
         <div className="footer-middle">
           <ul className="footer-links">
-            <li><a href="#home">Home</a></li>
-            <li><a href="#about">About</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#certificates">Certificates</a></li>
-            <li><a href="#contact">Contact</a></li>
+            {NAV_LINKS.map((link) => (
+              <li key={link.id}>
+                <a href={link.path} onClick={(e) => handleSectionLinkClick(e, link.id)}>
+                  {link.name}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -61,7 +59,7 @@ export default function Footer() {
             &copy; {currentYear} Sithum Bimsara. All rights reserved.
           </p>
           
-          <a href="#" className="back-to-top glass" onClick={handleScrollTop} aria-label="Back to top">
+          <a href="/" className="back-to-top glass" onClick={handleScrollTop} aria-label="Back to top">
             <ArrowUp size={18} />
           </a>
         </div>

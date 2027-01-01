@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Download, Calendar } from 'lucide-react';
 import { Github, Linkedin, Kaggle } from './BrandIcons';
+import { handleSectionLinkClick } from '../utils/navigation';
 import './Hero.css';
 
 // Import the user's profile image
@@ -44,10 +45,18 @@ export default function Hero() {
 
           {/* Call-to-actions */}
           <div className="hero-ctas-row">
-            <a href="#projects" className="btn btn-primary cta-btn-primary">
+            <a
+              href="/projects"
+              className="btn btn-primary cta-btn-primary"
+              onClick={(e) => handleSectionLinkClick(e, 'projects')}
+            >
               Explore Projects <ArrowUpRight size={18} />
             </a>
-            <a href="#skills" className="btn btn-secondary cta-btn-secondary">
+            <a
+              href="/skills"
+              className="btn btn-secondary cta-btn-secondary"
+              onClick={(e) => handleSectionLinkClick(e, 'skills')}
+            >
               Explore Skills
             </a>
             <a href="/resume.pdf" download="Sithum_Bimsara_CV.pdf" className="btn btn-secondary cta-btn-secondary cta-download">

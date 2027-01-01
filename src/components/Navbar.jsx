@@ -1,88 +1,121 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
+import {
+  NAV_LINKS,
+  getPathForSection,
+  getSectionFromLocation,
+  handleSectionLinkClick,
+  isAutoScrolling,
+  scrollToSection,
+} from '../utils/navigation';
 import './Navbar.css';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState(() => {
-    return window.location.hash ? window.location.hash.substring(1) : 'home';
-  });
+  const [activeSection, setActiveSection] = useState(() => getSectionFromLocation());
 
-  const navLinks = [
-    { name: 'Home', href: '#home' },
-    { name: 'About', href: '#about' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Certificates', href: '#certificates' },
-    { name: 'Contact', href: '#contact' },
-  ];
-
-  // Handle background opacity on scroll
+  // Handle background opacity on scroll and scroll-spy active section
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
+      setIsScrolled(window.scrollY > 50);
+
+      if (isAutoScrolling()) {
+        return;
+      }
+
+      const isAtBottom =
+        window.innerHeight + Math.round(window.scrollY) >=
+        document.documentElement.scrollHeight - 2;
+
+      if (isAtBottom) {
+        setActiveSection(NAV_LINKS[NAV_LINKS.length - 1].id);
+        return;
       }
 
       // Determine active section based on scroll position
-      const sections = navLinks.map(link => document.querySelector(link.href));
       const scrollPosition = window.scrollY + 120; // offset for nav height
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
+      for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
+        const section = document.getElementById(NAV_LINKS[i].id);
         if (section && scrollPosition >= section.offsetTop) {
-          setActiveSection(navLinks[i].href.substring(1));
+          setActiveSection(NAV_LINKS[i].id);
           break;
         }
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Sync activeSection with URL Hash
+  // Sync activeSection with clean URL path
   useEffect(() => {
-    if (activeSection && window.location.hash !== `#${activeSection}`) {
-      window.history.replaceState(null, '', `#${activeSection}`);
+    if (!activeSection) return;
+    const targetPath = getPathForSection(activeSection);
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.replaceState(null, '', targetPath);
     }
   }, [activeSection]);
 
-  // Handle initial scroll on page load if URL has a hash
+  // Handle browser back/forward and cross-component section navigation
   useEffect(() => {
-    const hash = window.location.hash;
-    if (hash) {
-      // Use setTimeout to ensure DOM is fully rendered before scrolling
-      setTimeout(() => {
-        const element = document.querySelector(hash);
-        if (element) {
-          // Adjust scroll position to account for fixed navbar height if needed
-          // Or just use scrollIntoView which is usually fine
-          const y = element.getBoundingClientRect().top + window.scrollY - 80; // 80px offset for navbar
-          window.scrollTo({ top: y, behavior: 'smooth' });
-        }
+    const handlePopState = () => {
+      const section = getSectionFromLocation();
+      setActiveSection(section);
+      scrollToSection(section, 'smooth');
+    };
+
+    const handleSectionChange = (event) => {
+      if (event.detail) {
+        setActiveSection(event.detail);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('sectionchange', handleSectionChange);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('sectionchange', handleSectionChange);
+    };
+  }, []);
+
+  // Handle initial scroll on page load for clean paths (e.g. /about) or legacy hashes (#about)
+  useEffect(() => {
+    const initialSection = getSectionFromLocation();
+    const targetPath = getPathForSection(initialSection);
+
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.replaceState(null, '', targetPath);
+    }
+
+    if (initialSection !== 'home') {
+      const timer = setTimeout(() => {
+        scrollToSection(initialSection, 'smooth');
       }, 100);
+      return () => clearTimeout(timer);
     }
   }, []);
 
   return (
     <nav className={`navbar ${isScrolled ? 'scrolled glass' : ''}`}>
       <div className="navbar-container">
-        <a href="#home" className="navbar-logo">
+        <a
+          href="/"
+          className="navbar-logo"
+          onClick={(e) => handleSectionLinkClick(e, 'home', setActiveSection)}
+        >
           <span className="logo-icon text-gradient" style={{ fontSize: '2.2rem', fontWeight: '800', lineHeight: 1 }}>SB</span>
         </a>
 
         {/* Desktop Menu */}
         <ul className="nav-menu">
-          {navLinks.map((link) => (
+          {NAV_LINKS.map((link) => (
             <li key={link.name} className="nav-item">
               <a
-                href={link.href}
-                className={`nav-link ${activeSection === link.href.substring(1) ? 'active' : ''}`}
-                onClick={() => setActiveSection(link.href.substring(1))}
+                href={link.path}
+                className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
+                onClick={(e) => handleSectionLinkClick(e, link.id, setActiveSection)}
               >
                 {link.name}
               </a>
@@ -107,12 +140,17 @@ export default function Navbar() {
             </button>
           </div>
           <ul className="mobile-nav-links">
-            {navLinks.map((link) => (
+            {NAV_LINKS.map((link) => (
               <li key={link.name}>
                 <a
-                  href={link.href}
-                  className={`mobile-nav-link ${activeSection === link.href.substring(1) ? 'active' : ''}`}
-                  onClick={() => setIsOpen(false)}
+                  href={link.path}
+                  className={`mobile-nav-link ${activeSection === link.id ? 'active' : ''}`}
+                  onClick={(e) =>
+                    handleSectionLinkClick(e, link.id, (section) => {
+                      setActiveSection(section);
+                      setIsOpen(false);
+                    })
+                  }
                 >
                   {link.name}
                 </a>
@@ -120,7 +158,16 @@ export default function Navbar() {
             ))}
           </ul>
           <div className="drawer-footer">
-            <a href="#contact" className="btn btn-primary w-full" onClick={() => setIsOpen(false)}>
+            <a
+              href="/contact"
+              className="btn btn-primary w-full"
+              onClick={(e) =>
+                handleSectionLinkClick(e, 'contact', (section) => {
+                  setActiveSection(section);
+                  setIsOpen(false);
+                })
+              }
+            >
               Get In Touch
             </a>
           </div>
