@@ -15,10 +15,10 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState(() => getSectionFromLocation());
 
-  // Handle background opacity on scroll and scroll-spy active section
+  // Handle background state on scroll and scroll-spy active section
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 32);
 
       if (isAutoScrolling()) {
         return;
@@ -33,8 +33,7 @@ export default function Navbar() {
         return;
       }
 
-      // Determine active section based on scroll position
-      const scrollPosition = window.scrollY + 120; // offset for nav height
+      const scrollPosition = window.scrollY + 120;
       for (let i = NAV_LINKS.length - 1; i >= 0; i--) {
         const section = document.getElementById(NAV_LINKS[i].id);
         if (section && scrollPosition >= section.offsetTop) {
@@ -48,6 +47,26 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Close mobile drawer on Escape key and lock scroll while open
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   // Sync activeSection with clean URL path
   useEffect(() => {
@@ -98,14 +117,15 @@ export default function Navbar() {
   }, []);
 
   return (
-    <nav className={`navbar ${isScrolled ? 'scrolled glass' : ''}`}>
-      <div className="navbar-container">
+    <header className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+      <nav className="navbar-container" aria-label="Primary navigation">
         <a
           href="/"
           className="navbar-logo"
+          aria-label="Sithum Bimsara — Home"
           onClick={(e) => handleSectionLinkClick(e, 'home', setActiveSection)}
         >
-          <span className="logo-icon text-gradient" style={{ fontSize: '2.2rem', fontWeight: '800', lineHeight: 1 }}>SB</span>
+          <span className="logo-mark">SB</span>
         </a>
 
         {/* Desktop Menu */}
@@ -115,6 +135,7 @@ export default function Navbar() {
               <a
                 href={link.path}
                 className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
+                aria-current={activeSection === link.id ? 'page' : undefined}
                 onClick={(e) => handleSectionLinkClick(e, link.id, setActiveSection)}
               >
                 {link.name}
@@ -124,19 +145,39 @@ export default function Navbar() {
         </ul>
 
         <div className="nav-actions">
-          <button className="mobile-toggle" onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+          <button
+            type="button"
+            className="mobile-toggle"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isOpen}
+            aria-controls="mobile-nav-drawer"
+          >
+            {isOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
-      </div>
+      </nav>
 
       {/* Mobile Drawer */}
-      <div className={`mobile-menu-overlay ${isOpen ? 'open' : ''}`} onClick={() => setIsOpen(false)}>
-        <div className="mobile-menu-drawer glass" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`mobile-menu-overlay ${isOpen ? 'open' : ''}`}
+        onClick={() => setIsOpen(false)}
+        aria-hidden={!isOpen}
+      >
+        <div
+          id="mobile-nav-drawer"
+          className="mobile-menu-drawer"
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="drawer-header">
-            <span className="logo-text">Navigation</span>
-            <button className="close-btn" onClick={() => setIsOpen(false)}>
-              <X size={24} />
+            <span className="logo-mark">SB</span>
+            <button
+              type="button"
+              className="close-btn"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close navigation menu"
+            >
+              <X size={22} />
             </button>
           </div>
           <ul className="mobile-nav-links">
@@ -145,6 +186,7 @@ export default function Navbar() {
                 <a
                   href={link.path}
                   className={`mobile-nav-link ${activeSection === link.id ? 'active' : ''}`}
+                  aria-current={activeSection === link.id ? 'page' : undefined}
                   onClick={(e) =>
                     handleSectionLinkClick(e, link.id, (section) => {
                       setActiveSection(section);
@@ -173,6 +215,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }

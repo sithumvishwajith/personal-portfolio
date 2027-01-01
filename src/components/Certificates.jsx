@@ -1,8 +1,11 @@
 import React from 'react';
 import { Award, ExternalLink, Calendar } from 'lucide-react';
+import { useReveal } from '../utils/useReveal';
 import './Certificates.css';
 
 export default function Certificates() {
+  const [sectionRef, isVisible] = useReveal();
+
   const certificateItems = [
     {
       id: 1,
@@ -15,21 +18,28 @@ export default function Certificates() {
   ];
 
   return (
-    <section id="certificates" className="section">
-      <h2 className="section-title">Certifications</h2>
-      <p className="section-subtitle text-center" style={{ maxWidth: '600px', margin: '0 auto 40px', color: 'var(--text-secondary)', textAlign: 'center' }}>
-        A collection of professional certifications showcasing my continuous learning journey and technical skill development.
-      </p>
+    <section
+      id="certificates"
+      ref={sectionRef}
+      className={`section reveal ${isVisible ? 'is-visible' : ''}`}
+    >
+      <div className="section-header">
+        <span className="section-eyebrow">Credentials</span>
+        <h2 className="section-title">Certifications</h2>
+        <p className="section-subtitle">
+          A collection of professional certifications showcasing my continuous learning journey and technical skill development.
+        </p>
+      </div>
 
-      <div className="certificates-grid">
+      <div className={`certificates-grid ${certificateItems.length === 1 ? 'single' : ''}`}>
         {certificateItems.map((cert) => (
-          <div key={cert.id} className="cert-card glass">
+          <article key={cert.id} className="cert-card surface-card">
             <div className="cert-card-header">
               <div className="cert-icon-wrapper">
-                <Award size={24} className="cert-icon" />
+                <Award size={22} className="cert-icon" aria-hidden="true" />
               </div>
               <div className="cert-date-badge">
-                <Calendar size={14} className="calendar-icon" />
+                <Calendar size={13} className="calendar-icon" aria-hidden="true" />
                 <span>{cert.date}</span>
               </div>
             </div>
@@ -41,12 +51,17 @@ export default function Certificates() {
             </div>
 
             <div className="cert-footer">
-              <a href={cert.link} target="_blank" rel="noopener noreferrer" className="btn btn-secondary cert-btn">
+              <a
+                href={cert.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-elevated cert-btn"
+              >
                 <span>Verify Credential</span>
-                <ExternalLink size={14} />
+                <ExternalLink size={14} className="cert-link-icon" aria-hidden="true" />
               </a>
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </section>
