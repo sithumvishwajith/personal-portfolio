@@ -1,6 +1,6 @@
 # Sithum Bimsara - Personal Portfolio
 
-**Live Demo:** [https://sithumbimsara.vercel.app](https://sithumbimsara.vercel.app)
+**Live Demo:** [https://www.sithumbimsara.com](https://www.sithumbimsara.com)
 
 ![Portfolio Preview](./public/portfolio-preview.png)
 
