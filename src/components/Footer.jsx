@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowUp } from 'lucide-react';
-import { Github, Linkedin, Kaggle } from './BrandIcons';
+import { Facebook, Instagram, X } from './BrandIcons';
 import { NAV_LINKS, handleSectionLinkClick } from '../utils/navigation';
 import './Footer.css';
 
@@ -32,31 +32,31 @@ export default function Footer() {
 
           <div className="footer-socials">
             <a
-              href="https://github.com/sithumvishwajith"
+              href="https://www.facebook.com/SithumBimsaraVishwajith"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-social-link"
-              aria-label="GitHub"
+              aria-label="Facebook"
             >
-              <Github size={17} aria-hidden="true" />
+              <Facebook size={17} aria-hidden="true" />
             </a>
             <a
-              href="https://www.kaggle.com/sithumbimsara"
+              href="https://www.instagram.com/sithum.vishwajith"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-social-link"
-              aria-label="Kaggle"
+              aria-label="Instagram"
             >
-              <Kaggle size={17} aria-hidden="true" />
+              <Instagram size={17} aria-hidden="true" />
             </a>
             <a
-              href="https://www.linkedin.com/in/sithumbimsara"
+              href="https://x.com/sithumbimsara"
               target="_blank"
               rel="noopener noreferrer"
               className="footer-social-link"
-              aria-label="LinkedIn"
+              aria-label="X"
             >
-              <Linkedin size={17} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
             </a>
           </div>
         </div>
